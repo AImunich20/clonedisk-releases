@@ -31,6 +31,7 @@
 | ทำต่อจากเดิม | หยุดเอง สายหลุด หรือปิดโปรแกรมกลางทาง ก็ทำต่อจากบล็อกที่ค้างได้ |
 | กู้ไดรฟ์ใกล้เสีย | อ่านส่วนที่ยังดีก่อน เก็บจุดที่เสียไว้ลองท้ายสุด แล้วบอกชื่อไฟล์ที่เสียหาย |
 | สำรองเป็นไฟล์ | ทั้งดิสก์เป็น `.vhdx` ไฟล์เดียว เปิดดูไฟล์ข้างในจาก Windows ได้ ตั้งเวลารายวันหรือรายสัปดาห์ได้ |
+| USB กู้ระบบ | บูตเครื่องเพื่อกู้คืนอิมเมจหรือโคลน เมื่อ Windows เปิดไม่ขึ้น ใช้ได้โดยไม่ต้องปิด Secure Boot |
 
 ![หน้าสำรองข้อมูล](docs/backup.png)
 
@@ -69,7 +70,7 @@
 - ข้อมูลที่ถูกเขียนระหว่างโคลนกินพื้นที่ snapshot ถ้าดิสก์ต้นทางใกล้เต็ม โปรแกรมจะเตือนก่อนเริ่ม
 - ไฟล์อิมเมจไม่เข้ารหัส และเป็นการสำรองเต็มทุกครั้ง ยังไม่มีแบบ incremental
 - งานตั้งเวลาทำงานเมื่อผู้ใช้ล็อกอินอยู่
-- ยังไม่มี USB กู้ระบบ ถ้า Windows เปิดไม่ขึ้น ต้องต่อดิสก์กับเครื่องอื่นเพื่อกู้คืนอิมเมจ
+- USB กู้ระบบบูตแบบ UEFI เมนูเป็นภาษาอังกฤษ และต้องเปิด Windows Recovery ในเครื่องที่ใช้สร้าง ควรลองบูตสักครั้งก่อนถึงวันที่ต้องใช้จริง
 - ไดรฟ์ BitLocker ที่ปลดล็อกอยู่จะถูกโคลนเป็นแบบไม่เข้ารหัส ให้เปิด BitLocker ใหม่บนดิสก์ใหม่
 - ไม่รองรับ Dynamic disk, Storage Spaces, Extended partition และการโคลนระหว่างดิสก์ที่ขนาดเซกเตอร์ต่างกัน
 - ระบบไฟล์อื่น เช่น ext4 จะคัดลอกทุกเซกเตอร์
@@ -83,6 +84,6 @@
 
 CloneDisk copies a running Windows installation to another drive. It reads from a Volume Shadow Copy snapshot, copies only clusters in use, re-reads every copied block and compares hashes, grows the Windows partition to fill the new disk, and rewrites boot configuration for the clone's own disk IDs. The partition table is written only after the data has been verified, so an interrupted clone looks empty rather than usable, and can be continued from where it stopped.
 
-It can also clone to a smaller disk, read a failing drive with its damaged areas last, and save a disk as a `.vhdx` image on a schedule.
+It can also clone to a smaller disk, read a failing drive with its damaged areas last, save a disk as a `.vhdx` image on a schedule, and make a rescue USB that starts with Secure Boot on.
 
 The target disk is erased completely. You choose it yourself and confirm by typing its number. After cloning, boot from the new disk once before reusing the old one.
