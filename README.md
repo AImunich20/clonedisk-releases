@@ -23,6 +23,17 @@
 | เขียว | อ่านกลับมาเทียบแล้ว ตรงกับต้นทาง |
 | แดง | ต้นทางมีเซกเตอร์ที่อ่านไม่ได้ |
 
+## ทำอะไรได้
+
+| งาน | รายละเอียด |
+|---|---|
+| โคลนดิสก์ | ไปดิสก์ที่ใหญ่กว่า เท่ากัน หรือเล็กกว่า ขอแค่ข้อมูลที่ใช้จริงใส่พอ พาร์ทิชันต้นทางไม่ถูกแก้ |
+| ทำต่อจากเดิม | หยุดเอง สายหลุด หรือปิดโปรแกรมกลางทาง ก็ทำต่อจากบล็อกที่ค้างได้ |
+| กู้ไดรฟ์ใกล้เสีย | อ่านส่วนที่ยังดีก่อน เก็บจุดที่เสียไว้ลองท้ายสุด แล้วบอกชื่อไฟล์ที่เสียหาย |
+| สำรองเป็นไฟล์ | ทั้งดิสก์เป็น `.vhdx` ไฟล์เดียว เปิดดูไฟล์ข้างในจาก Windows ได้ ตั้งเวลารายวันหรือรายสัปดาห์ได้ |
+
+![หน้าสำรองข้อมูล](docs/backup.png)
+
 ## ใช้งาน
 
 1. ต่อ SSD ใหม่ แล้วเปิด `CloneDisk.exe`
@@ -54,11 +65,14 @@
 
 ## ข้อจำกัด
 
-- ปลายทางต้องใหญ่พอสำหรับทุกพาร์ทิชันที่เลือก ถ้าเล็กไป โปรแกรมบอกว่าต้อง Shrink กี่ GB
+- ปลายทางที่เล็กกว่าต้องเหลือที่ว่างราว 4% ของข้อมูลบวก 512 MB และย่อได้เฉพาะพาร์ทิชัน NTFS
+- ข้อมูลที่ถูกเขียนระหว่างโคลนกินพื้นที่ snapshot ถ้าดิสก์ต้นทางใกล้เต็ม โปรแกรมจะเตือนก่อนเริ่ม
+- ไฟล์อิมเมจไม่เข้ารหัส และเป็นการสำรองเต็มทุกครั้ง ยังไม่มีแบบ incremental
+- งานตั้งเวลาทำงานเมื่อผู้ใช้ล็อกอินอยู่
+- ยังไม่มี USB กู้ระบบ ถ้า Windows เปิดไม่ขึ้น ต้องต่อดิสก์กับเครื่องอื่นเพื่อกู้คืนอิมเมจ
 - ไดรฟ์ BitLocker ที่ปลดล็อกอยู่จะถูกโคลนเป็นแบบไม่เข้ารหัส ให้เปิด BitLocker ใหม่บนดิสก์ใหม่
 - ไม่รองรับ Dynamic disk, Storage Spaces, Extended partition และการโคลนระหว่างดิสก์ที่ขนาดเซกเตอร์ต่างกัน
 - ระบบไฟล์อื่น เช่น ext4 จะคัดลอกทุกเซกเตอร์
-- ยังไม่มีการสำรองเป็นไฟล์อิมเมจหรือตั้งเวลา
 - การโคลนไม่ใช่การสำรองข้อมูล ควรมีสำเนาไฟล์สำคัญแยกไว้เสมอ
 
 ## ระบบอัปเดต
@@ -67,6 +81,8 @@
 
 ## English
 
-CloneDisk copies a running Windows installation to another drive. It reads from a Volume Shadow Copy snapshot, copies only clusters in use, re-reads every copied block and compares hashes, grows the Windows partition to fill the new disk, and rewrites boot configuration for the clone's own disk IDs. The partition table is written only after the data has been verified, so an interrupted clone looks empty rather than usable.
+CloneDisk copies a running Windows installation to another drive. It reads from a Volume Shadow Copy snapshot, copies only clusters in use, re-reads every copied block and compares hashes, grows the Windows partition to fill the new disk, and rewrites boot configuration for the clone's own disk IDs. The partition table is written only after the data has been verified, so an interrupted clone looks empty rather than usable, and can be continued from where it stopped.
+
+It can also clone to a smaller disk, read a failing drive with its damaged areas last, and save a disk as a `.vhdx` image on a schedule.
 
 The target disk is erased completely. You choose it yourself and confirm by typing its number. After cloning, boot from the new disk once before reusing the old one.
