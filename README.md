@@ -1,0 +1,72 @@
+<p align="center"><img src="src/CloneDisk/icon.png" width="96" alt="CloneDisk"></p>
+<h1 align="center">CloneDisk</h1>
+<p align="center">
+  <b>ย้าย Windows ทั้งระบบไป SSD ใหม่ ขณะที่เครื่องยังใช้งานอยู่</b><br>
+  ไฟล์เดียว · ฟรี · Windows 10 และ 11 (64-bit) · อัปเดตผ่าน GitHub
+</p>
+<p align="center">
+  <a href="https://github.com/AImunich20/clonedisk-releases/releases/latest/download/CloneDisk.exe">ดาวน์โหลด CloneDisk.exe</a> ·
+  <a href="https://github.com/AImunich20/clonedisk-releases/releases">ทุกเวอร์ชัน</a> ·
+  <a href="#english">English</a>
+</p>
+
+![CloneDisk ขณะตรวจข้อมูล](docs/verify.png)
+
+<sub>ภาพจากโหมดสาธิต (`CloneDisk.exe --demo`) ความเร็วในภาพเป็นค่าจำลอง</sub>
+
+จอกลางคือดิสก์ปลายทางทั้งลูก แบ่งเป็น 3,840 ช่อง กรอบสีส้มคือจุดที่แต่ละ worker กำลังทำงาน แบบเดียวกับ bucket ในโปรแกรมเรนเดอร์
+
+| สี | ความหมาย |
+|---|---|
+| เทา | มีข้อมูล รอคัดลอก |
+| น้ำเงิน | เขียนลงปลายทางแล้ว |
+| เขียว | อ่านกลับมาเทียบแล้ว ตรงกับต้นทาง |
+| แดง | ต้นทางมีเซกเตอร์ที่อ่านไม่ได้ |
+
+## ใช้งาน
+
+1. ต่อ SSD ใหม่ แล้วเปิด `CloneDisk.exe`
+2. เลือกดิสก์ต้นทางและปลายทาง โปรแกรมไม่เดาปลายทางให้ เพราะดิสก์นั้นจะถูกลบทั้งลูก
+3. กด **เริ่มโคลน** แล้วพิมพ์เลขดิสก์ปลายทางเพื่อยืนยัน
+4. รีสตาร์ต เข้าเมนูบูต แล้วเลือก SSD ใหม่ เก็บดิสก์เดิมไว้จนกว่าจะแน่ใจ
+
+ไฟล์ยังไม่มีใบรับรอง code signing ครั้งแรก SmartScreen อาจเตือน ให้กด **More info** แล้ว **Run anyway**
+
+## ลำดับการทำงาน
+
+```
+ scan --> plan --> snapshot --> copy --> verify --> patch --> commit --> boot
+          |        |            |        |          |         |          |
+          checks   VSS +        6 par-   64-bit     boot      partition  BCD, C:,
+          layout   bitmap       allel    hash       sectors   table      WinRE
+ [---- target untouched ----]   [---- target has no partitions ----]
+```
+
+| หลักการ | วิธีทำ |
+|---|---|
+| ล้มเหลวแล้วต้องเห็นชัด | เขียนตารางพาร์ทิชันหลังตรวจข้อมูลครบแล้ว ถ้าไฟดับกลางทาง ปลายทางจะเป็นดิสก์ว่าง ไม่ใช่ดิสก์ที่ดูเหมือนใช้ได้ |
+| ไม่เชื่อหมายเลขดิสก์ | เทียบรุ่น ซีเรียล ขนาด และผังพาร์ทิชันอีกครั้งก่อนเขียน ถ้าไม่ตรงจะหยุด |
+| เตือนก่อนสาย | อ่านสถานะสุขภาพไดรฟ์ และเตือนเมื่อต้นทางหรือปลายทางแจ้งว่าใกล้เสีย |
+| อ่านระบบที่กำลังทำงาน | ใช้ Volume Shadow Copy ได้ภาพ ณ เวลาเดียวของแต่ละไดรฟ์ |
+| คัดลอกเท่าที่จำเป็น | อ่าน cluster bitmap ของ NTFS และข้าม pagefile, swapfile, hiberfil |
+| เชื่อเมื่ออ่านกลับแล้วเท่านั้น | hash 64 บิตทุกบล็อก ไม่ตรงจะเขียนซ้ำหนึ่งครั้ง ถ้ายังไม่ตรงจะหยุด |
+| ต่อสองดิสก์พร้อมกันได้ | โคลนได้ disk ID และ partition ID ใหม่ แล้วแก้ BCD, MountedDevices และ ReAgent.xml ให้ตรงกัน |
+
+## ข้อจำกัด
+
+- ปลายทางต้องใหญ่พอสำหรับทุกพาร์ทิชันที่เลือก ถ้าเล็กไป โปรแกรมบอกว่าต้อง Shrink กี่ GB
+- ไดรฟ์ BitLocker ที่ปลดล็อกอยู่จะถูกโคลนเป็นแบบไม่เข้ารหัส ให้เปิด BitLocker ใหม่บนดิสก์ใหม่
+- ไม่รองรับ Dynamic disk, Storage Spaces, Extended partition และการโคลนระหว่างดิสก์ที่ขนาดเซกเตอร์ต่างกัน
+- ระบบไฟล์อื่น เช่น ext4 จะคัดลอกทุกเซกเตอร์
+- ยังไม่มีการสำรองเป็นไฟล์อิมเมจหรือตั้งเวลา
+- การโคลนไม่ใช่การสำรองข้อมูล ควรมีสำเนาไฟล์สำคัญแยกไว้เสมอ
+
+## ระบบอัปเดต
+
+แอปอ่าน `appcast.xml` จาก release ล่าสุด ดาวน์โหลดไฟล์ใหม่เข้าหน่วยความจำ แล้วตรวจลายเซ็น RSA-3072 กับ public key ที่ฝังในตัวแอปก่อนเขียนลงดิสก์ ไฟล์ที่ลายเซ็นไม่ตรงหรือไม่ใหม่กว่าเดิมจะไม่ถูกติดตั้ง แอปไม่ส่งข้อมูลการใช้งานออกไป
+
+## English
+
+CloneDisk copies a running Windows installation to another drive. It reads from a Volume Shadow Copy snapshot, copies only clusters in use, re-reads every copied block and compares hashes, grows the Windows partition to fill the new disk, and rewrites boot configuration for the clone's own disk IDs. The partition table is written only after the data has been verified, so an interrupted clone looks empty rather than usable.
+
+The target disk is erased completely. You choose it yourself and confirm by typing its number. After cloning, boot from the new disk once before reusing the old one.
