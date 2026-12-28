@@ -32,8 +32,19 @@
 | กู้ไดรฟ์ใกล้เสีย | อ่านส่วนที่ยังดีก่อน เก็บจุดที่เสียไว้ลองท้ายสุด แล้วบอกชื่อไฟล์ที่เสียหาย |
 | สำรองเป็นไฟล์ | ทั้งดิสก์เป็น `.vhdx` ไฟล์เดียว เปิดดูไฟล์ข้างในจาก Windows ได้ ตั้งเวลารายวันหรือรายสัปดาห์ได้ |
 | USB กู้ระบบ | บูตเครื่องเพื่อกู้คืนอิมเมจหรือโคลน เมื่อ Windows เปิดไม่ขึ้น ใช้ได้โดยไม่ต้องปิด Secure Boot |
+| จัดการพาร์ทิชัน | สร้าง ลบ ฟอร์แมต ย่อ ขยาย เปลี่ยนชื่อ เปลี่ยนตัวอักษรไดรฟ์ ซ่อน ตั้ง active ตรวจระบบไฟล์ และสร้างตาราง GPT หรือ MBR |
 
 ![หน้าสำรองข้อมูล](docs/backup.png)
+
+## พาร์ทิชัน
+
+![หน้าจัดการพาร์ทิชัน](docs/partitions.png)
+
+ทุกคำสั่งเข้าคิวก่อน และผังด้านบนแสดงผลลัพธ์ให้ดูทันที ดิสก์จริงเปลี่ยนเมื่อกด **ลงมือทำ** และพิมพ์เลขดิสก์ยืนยันแล้วเท่านั้น
+
+- ก่อนเริ่มจะเทียบดิสก์กับผังที่วางแผนไว้ ถ้าไม่ตรงจะไม่ทำ และถ้าขั้นไหนไม่สำเร็จจะหยุดตรงนั้น
+- พาร์ทิชันที่เครื่องใช้เปิด Windows อยู่ ลบ ฟอร์แมต หรือซ่อนไม่ได้
+- การย่อและขยายใช้ตัวปรับขนาดของ Windows เอง
 
 ## ใช้งาน
 
@@ -74,6 +85,8 @@
 - ไดรฟ์ BitLocker ที่ปลดล็อกอยู่จะถูกโคลนเป็นแบบไม่เข้ารหัส ให้เปิด BitLocker ใหม่บนดิสก์ใหม่
 - ไม่รองรับ Dynamic disk, Storage Spaces, Extended partition และการโคลนระหว่างดิสก์ที่ขนาดเซกเตอร์ต่างกัน
 - ระบบไฟล์อื่น เช่น ext4 จะคัดลอกทุกเซกเตอร์
+- ย่อและขยายพาร์ทิชันได้เฉพาะ NTFS และขยายได้เมื่อมีที่ว่างติดกันทางขวา ยังย้ายพาร์ทิชันไม่ได้
+- คำสั่งพาร์ทิชันที่ทำไปแล้วย้อนกลับไม่ได้ ควรสำรองข้อมูลก่อน
 - การโคลนไม่ใช่การสำรองข้อมูล ควรมีสำเนาไฟล์สำคัญแยกไว้เสมอ
 
 ## ระบบอัปเดต
@@ -85,5 +98,7 @@
 CloneDisk copies a running Windows installation to another drive. It reads from a Volume Shadow Copy snapshot, copies only clusters in use, re-reads every copied block and compares hashes, grows the Windows partition to fill the new disk, and rewrites boot configuration for the clone's own disk IDs. The partition table is written only after the data has been verified, so an interrupted clone looks empty rather than usable, and can be continued from where it stopped.
 
 It can also clone to a smaller disk, read a failing drive with its damaged areas last, save a disk as a `.vhdx` image on a schedule, and make a rescue USB that starts with Secure Boot on.
+
+The Partitions tab creates, deletes, formats, shrinks, extends, renames, hides and checks partitions. Changes are queued against a preview of the disk and written only after you confirm. Partitions the running computer starts from cannot be deleted or formatted.
 
 The target disk is erased completely. You choose it yourself and confirm by typing its number. After cloning, boot from the new disk once before reusing the old one.
